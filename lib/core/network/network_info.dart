@@ -1,0 +1,33 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+
+abstract class NetworkInfo {
+  Future<bool> get isConnected;
+  Future<ConnectivityResult> get connectivityResult;
+  Stream<ConnectivityResult> get connectivityStream;
+}
+
+class NetworkInfoImpl implements NetworkInfo {
+  final Connectivity connectivity;
+
+  NetworkInfoImpl({Connectivity? connectivity})
+    : connectivity = connectivity ?? Connectivity();
+
+  @override
+  Future<bool> get isConnected async {
+    final results = await connectivity.checkConnectivity();
+    return results.isNotEmpty && results.first != ConnectivityResult.none;
+  }
+
+  @override
+  Future<ConnectivityResult> get connectivityResult async {
+    final results = await connectivity.checkConnectivity();
+    return results.isNotEmpty ? results.first : ConnectivityResult.none;
+  }
+
+  @override
+  Stream<ConnectivityResult> get connectivityStream {
+    return connectivity.onConnectivityChanged.map(
+      (results) => results.isNotEmpty ? results.first : ConnectivityResult.none,
+    );
+  }
+}
